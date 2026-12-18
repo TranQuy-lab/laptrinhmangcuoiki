@@ -1,0 +1,42 @@
+# demo/docker-compose.yml — giả lập 2 mạng tách nhau:
+#  - server  : mạng "srvnet" nội bộ, KHÔNG có Internet (internal: true)
+#  - client  : mạng "clientnet" có Internet, đóng vai máy nạn nhân sau NAT
+#  Chỉ có cổng proxy 18081 và C2 18443 của server được publish ra host để client gọi vào.
+services:
+  server:
+    image: python:3.12-slim
+    container_name: pivot-server
+    working_dir: /app
+    volumes:
+      - ../:/app:ro
+    command: python -u /app/server.py
+    environment:
+      TOKENS: DEMO-TOKEN-001
+      PROXY_TOKEN: DEMO-TOKEN-001
+    networks:
+      - srvnet
+    ports:
+      - "28081:18081"
+      - "28443:18443"
+
+  client:
+    image: python:3.12-slim
+    container_name: pivot-client
+    working_dir: /app
+    volumes:
+      - ../:/app:ro
+    command: python -u /app/agent.py
+    environment:
+      SERVER_URL: http://host.docker.internal:28443/
+      TOKEN: DEMO-TOKEN-001
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - clientnet
+
+networks:
+  srvnet:
+    driver: bridge
+    internal: true
+  clientnet:
+    driver: bridge

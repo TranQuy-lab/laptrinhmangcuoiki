@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+agent.log
+*.pid
+pivot-stealth-code/
