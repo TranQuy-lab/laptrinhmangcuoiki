@@ -1,0 +1,30 @@
+[
+ {
+  "polls": 3,
+  "alive": true,
+  "rejected": false,
+  "error": "",
+  "case": "A-dung-het"
+ },
+ {
+  "polls": 0,
+  "alive": false,
+  "rejected": true,
+  "error": "rejected (HTTP 404)",
+  "case": "B-sai-token"
+ },
+ {
+  "polls": 0,
+  "alive": true,
+  "rejected": false,
+  "error": "RuntimeError: mất kết nối tới C2: ('certificate pin mismatch',)",
+  "case": "C-sai-pin"
+ },
+ {
+  "polls": 3,
+  "alive": true,
+  "rejected": false,
+  "error": "",
+  "case": "D-chi-CA-khong-pin"
+ }
+]

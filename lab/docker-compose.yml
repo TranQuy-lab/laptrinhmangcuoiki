@@ -1,0 +1,147 @@
+# Lab Network Pivoting — mô phỏng 3 phân đoạn tách biệt bằng 3 mạng Docker nội bộ.
+#
+#        edge 172.28.10.0/24 : c2, att, dns, chân uplink của agent1/agent2
+#        dmz  172.28.20.0/24 : agent1 + wiki
+#        core 172.28.40.0/24 : agent2 + portal + vault
+#
+# att CHỈ nằm trên edge -> không có route tới dmz/core. Mọi kết nối tới wiki hay
+# portal/vault phải đi qua HTTP proxy của c2, rồi theo đường hầm tới agent, rồi
+# mới ra socket TCP từ agent vào mạng nội bộ. Các mạng đều internal: true nên
+# không có đường ra Internet (môi trường cô lập hoàn toàn).
+name: netpivot
+
+services:
+  c2:
+    image: python:3.12-alpine
+    container_name: np-c2
+    command: ["python3", "-u", "/app/server.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+      - ../lab/certs:/certs:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_AGENTS: "pivot1:8080:8443,pivot2:8082:8442"
+      PIVOT_ROUTES: "172.28.20.0/24=pivot1,172.28.40.0/24=pivot2,default=pivot1"
+      PIVOT_PROXY_PORT: "8081"
+      PIVOT_HOLD: "1.0"
+      PIVOT_TLS_CERT: /certs/server.pem
+      PIVOT_TLS_KEY: /certs/server.key
+    dns: [172.28.10.53]
+    networks:
+      edge: {ipv4_address: 172.28.10.10}
+    ports: ["8081:8081"]
+
+  dns:
+    image: python:3.12-alpine
+    container_name: np-dns
+    command: ["python3", "-u", "/app/lab/dnsserver.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app/tunnel:ro
+      - ../lab/dnsserver.py:/app/lab/dnsserver.py:ro
+    environment:
+      PIVOT_DNS: "wiki.dmz.lab=172.28.20.30,portal.internal=172.28.40.60,vault.core=172.28.40.61,c2.edge.lab=172.28.10.10"
+    networks:
+      edge: {ipv4_address: 172.28.10.53}
+
+  agent1:
+    image: python:3.12-alpine
+    container_name: np-agent1
+    command: ["python3", "-u", "/app/agent.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+      - ../lab/certs:/certs:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_C2: https://c2.edge.lab:8443
+      PIVOT_CA: /certs/ca.pem
+      PIVOT_PIN: "7a8dfffde2399047486c62e3493e272f96e97bd3f8e8b8e041b0e8832e7e300c"
+      PIVOT_SID: agent-dmz-01
+      PIVOT_UNPRIV: "1"
+    dns: [172.28.10.53]
+    networks:
+      dmz:  {ipv4_address: 172.28.20.11}
+      edge: {ipv4_address: 172.28.10.11}
+    depends_on: [c2, dns]
+
+  agent2:
+    image: python:3.12-alpine
+    container_name: np-agent2
+    command: ["python3", "-u", "/app/agent.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+      - ../lab/certs:/certs:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_C2: https://c2.edge.lab:8442
+      PIVOT_CA: /certs/ca.pem
+      PIVOT_PIN: "7a8dfffde2399047486c62e3493e272f96e97bd3f8e8b8e041b0e8832e7e300c"
+      PIVOT_SID: agent-core-02
+      PIVOT_UNPRIV: "1"
+    dns: [172.28.10.53]
+    networks:
+      core: {ipv4_address: 172.28.40.11}
+      edge: {ipv4_address: 172.28.10.12}
+    depends_on: [c2, dns]
+
+  wiki:
+    image: nginx:alpine
+    container_name: np-wiki
+    volumes:
+      - ../lab/site/wiki.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../lab/certs:/certs:ro
+      - ../lab/www/wiki:/usr/share/nginx/html:ro
+    networks:
+      dmz: {ipv4_address: 172.28.20.30}
+
+  portal:
+    image: nginx:alpine
+    container_name: np-portal
+    volumes:
+      - ../lab/site/portal.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../lab/certs:/certs:ro
+      - ../lab/www/portal:/usr/share/nginx/html:ro
+    networks:
+      core: {ipv4_address: 172.28.40.60}
+
+  vault:
+    image: nginx:alpine
+    container_name: np-vault
+    volumes:
+      - ../lab/site/vault.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../lab/certs:/certs:ro
+      - ../lab/www/vault:/usr/share/nginx/html:ro
+    networks:
+      core: {ipv4_address: 172.28.40.61}
+
+  att:
+    image: python:3.12-alpine
+    container_name: np-att
+    command: ["sleep", "infinity"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+      - ../lab/certs:/certs:ro
+      - ../lab/scripts:/scripts:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_PROXY: http://172.28.10.10:8081
+      PIVOT_CA: /certs/ca.pem
+    dns: [172.28.10.53]
+    networks:
+      edge: {ipv4_address: 172.28.10.20}
+    depends_on: [c2, agent1, agent2]
+
+networks:
+  edge:
+    internal: true
+    ipam: {config: [{subnet: 172.28.10.0/24}]}
+  dmz:
+    internal: true
+    ipam: {config: [{subnet: 172.28.20.0/24}]}
+  core:
+    internal: true
+    ipam: {config: [{subnet: 172.28.40.0/24}]}

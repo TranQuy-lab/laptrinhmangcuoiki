@@ -1,0 +1,80 @@
+{
+ "config": {
+  "c2": "172.28.10.10",
+  "proxy_port": 8081,
+  "wiki": "172.28.20.30",
+  "portal": "172.28.40.60"
+ },
+ "throughput": {
+  "file_bytes": 2097152,
+  "runs": [
+   {
+    "status": 200,
+    "bytes": 2097152,
+    "connect_s": 0.0015,
+    "tls_done_s": 0.0277,
+    "ttfb_s": 0.0917,
+    "total_s": 0.1375,
+    "bps": 15249492,
+    "expect": 2097152
+   },
+   {
+    "status": 200,
+    "bytes": 2097152,
+    "connect_s": 0.002,
+    "tls_done_s": 0.0271,
+    "ttfb_s": 0.0896,
+    "total_s": 0.1348,
+    "bps": 15553004,
+    "expect": 2097152
+   },
+   {
+    "status": 200,
+    "bytes": 2097152,
+    "connect_s": 0.0011,
+    "tls_done_s": 0.0256,
+    "ttfb_s": 0.0925,
+    "total_s": 0.1461,
+    "bps": 14352325,
+    "expect": 2097152
+   }
+  ],
+  "median_total_s": 0.138,
+  "median_bps": 15249492,
+  "median_kbps": 15249.5,
+  "pivot2_polls_delta": 43,
+  "frames_tx_delta": 18,
+  "frames_rx_delta": 212,
+  "down_bytes_delta": 6310287,
+  "idle_polls_delta": 9
+ },
+ "small_http": {
+  "n": 20,
+  "body_bytes": 368,
+  "median_ms": 26.31,
+  "min_ms": 24.68,
+  "p95_ms": 27.07,
+  "mean_ms": 26.17
+ },
+ "concurrent4": {
+  "tunnels": 4,
+  "each_bytes": 2097152,
+  "total_bytes": 8388608,
+  "wall_s": 0.269,
+  "aggregate_bps": 31188810,
+  "aggregate_kbps": 31188.8,
+  "per_tunnel_total_s": [
+   0.0725,
+   0.1345,
+   0.1993,
+   0.2617
+  ],
+  "pivot2_polls_delta": 26,
+  "down_bytes_delta": 6310287,
+  "idle_polls_delta": 0
+ },
+ "direct_blocked": {
+  "wiki": "OSError: [Errno 101] Network unreachable",
+  "portal": "OSError: [Errno 101] Network unreachable"
+ }
+}

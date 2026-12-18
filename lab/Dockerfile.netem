@@ -1,0 +1,3 @@
+# Image cho container đo netem (att) — cần tc + iptables, cài lúc build khi còn mạng.
+FROM alpine:3.20
+RUN apk add --no-cache iproute2 iptables python3

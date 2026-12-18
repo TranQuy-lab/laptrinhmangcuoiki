@@ -1,0 +1,105 @@
+{
+ "iface": "eth0",
+ "size": 2097152,
+ "levels": [
+  {
+   "netem_ms": 0,
+   "tcp_connect_rtt_ms": 0.07,
+   "runs": [
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0043,
+     "tls_s": 0.0306,
+     "ttfb_s": 0.0899,
+     "total_s": 0.1353,
+     "bps": 15500898.2063
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0021,
+     "tls_s": 0.0267,
+     "ttfb_s": 0.0941,
+     "total_s": 0.1381,
+     "bps": 15181602.7131
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0016,
+     "tls_s": 0.026,
+     "ttfb_s": 0.0942,
+     "total_s": 0.1592,
+     "bps": 13175120.0497
+    }
+   ],
+   "median_total_s": 0.138,
+   "median_bps": 15181603,
+   "kbps": 15181.6
+  },
+  {
+   "netem_ms": 20,
+   "tcp_connect_rtt_ms": 10.16,
+   "runs": [
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0216,
+     "tls_s": 0.0565,
+     "ttfb_s": 0.1534,
+     "total_s": 0.2851,
+     "bps": 7354812.3155
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.022,
+     "tls_s": 0.057,
+     "ttfb_s": 0.1455,
+     "total_s": 0.2071,
+     "bps": 10128088.7239
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0213,
+     "tls_s": 0.0567,
+     "ttfb_s": 0.1542,
+     "total_s": 0.2161,
+     "bps": 9705186.4146
+    }
+   ],
+   "median_total_s": 0.216,
+   "median_bps": 9705186,
+   "kbps": 9705.2
+  },
+  {
+   "netem_ms": 80,
+   "tcp_connect_rtt_ms": 40.28,
+   "runs": [
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0822,
+     "tls_s": 0.148,
+     "ttfb_s": 0.3332,
+     "total_s": 0.6162,
+     "bps": 3403420.2791
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0826,
+     "tls_s": 0.1488,
+     "ttfb_s": 0.3362,
+     "total_s": 0.5804,
+     "bps": 3613388.1196
+    },
+    {
+     "bytes": 2097152,
+     "connect_s": 0.0817,
+     "tls_s": 0.1475,
+     "ttfb_s": 0.3294,
+     "total_s": 0.5731,
+     "bps": 3659492.6249
+    }
+   ],
+   "median_total_s": 0.58,
+   "median_bps": 3613388,
+   "kbps": 3613.4
+  }
+ ]
+}

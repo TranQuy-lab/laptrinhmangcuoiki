@@ -1,0 +1,45 @@
+[req]
+distinguished_name = dn
+x509_extensions = v3_ca
+prompt = no
+[dn]
+CN = NetPivot Lab Root CA
+O = NetPivot Lab
+C = VN
+[v3_ca]
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+[server_ext]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @c2_alt
+[c2_alt]
+DNS.1 = c2.edge.lab
+IP.1 = 172.28.10.10
+[portal_ext]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @portal_alt
+[portal_alt]
+DNS.1 = portal.internal
+IP.1 = 172.28.40.60
+[dmz_ext]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @dmz_alt
+[dmz_alt]
+DNS.1 = wiki.dmz.lab
+IP.1 = 172.28.20.30
+[vault_ext]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @vault_alt
+[vault_alt]
+DNS.1 = vault.core
+IP.1 = 172.28.40.61

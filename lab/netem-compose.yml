@@ -1,0 +1,71 @@
+# Lab đo ảnh hưởng RTT của kênh HTTP long-poll (tách riêng khỏi lab chính).
+#
+#   net1 172.29.10.0/24 : c2, att (att chịu netem trên eth0), agent2 chân uplink
+#   net2 172.29.40.0/24 : agent2 + portal
+#
+# netem đặt trên eth0 của att: ảnh hưởng cả request poll và ACK của kết nối
+# att->c2. C2<->agent2 không bị netem -> đo đúng ảnh hưởng của RTT kênh agent.
+name: netpivot-bench
+
+services:
+  c2:
+    image: python:3.12-alpine
+    container_name: nb-c2
+    command: ["python3", "-u", "/app/server.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_AGENTS: "pivot1:8080"
+      PIVOT_ROUTES: "172.29.40.0/24=pivot1,default=pivot1"
+      PIVOT_PROXY_PORT: "8081"
+      PIVOT_HOLD: "1.0"
+    networks:
+      net1: {ipv4_address: 172.29.10.10}
+
+  agent1:
+    image: python:3.12-alpine
+    container_name: nb-agent1
+    command: ["python3", "-u", "/app/agent.py"]
+    working_dir: /app
+    volumes:
+      - ../tunnel:/app:ro
+    environment:
+      PIVOT_TOKEN: pivot-lab-token-2026
+      PIVOT_C2: http://172.29.10.10:8080
+      PIVOT_SID: bench-agent
+      PIVOT_UNPRIV: "1"
+    networks:
+      net2: {ipv4_address: 172.29.40.11}
+      net1: {ipv4_address: 172.29.10.11}
+
+  portal:
+    image: nginx:alpine
+    container_name: nb-portal
+    volumes:
+      - ../lab/site/portal.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../lab/certs:/certs:ro
+      - ../lab/www/portal:/usr/share/nginx/html:ro
+    networks:
+      net2: {ipv4_address: 172.29.40.60}
+
+  att:
+    image: netpivot/netem:local
+    container_name: nb-att
+    command: ["sleep", "infinity"]
+    cap_add: [NET_ADMIN]
+    working_dir: /app
+    volumes:
+      - ../lab/certs:/certs:ro
+      - ../lab/scripts:/scripts:ro
+    networks:
+      net1: {ipv4_address: 172.29.10.20}
+
+networks:
+  net1:
+    internal: true
+    ipam: {config: [{subnet: 172.29.10.0/24}]}
+  net2:
+    internal: true
+    ipam: {config: [{subnet: 172.29.40.0/24}]}

@@ -1,0 +1,8 @@
+{
+ "note": "Ba cau hinh do lien tiep trong cung lab, moi cau hinh n=20 request HTTP nho qua proxy absolute-URI (att -> proxy 8081 -> pivot1 -> wiki)",
+ "steps": [
+  {"config": "HOLD=1.0, long-poll giu 1s (ban dau)", "median_ms": 1129.22, "min_ms": 1127.14, "p95_ms": 1130.59, "mean_ms": 1129.43},
+  {"config": "ACTIVE_HOLD=0.05 + TCP_NODELAY + tra ngay khi co rx", "median_ms": 57.4, "min_ms": 56.21, "p95_ms": 57.83, "mean_ms": 57.33},
+  {"config": "ACTIVE_HOLD=0.02", "median_ms": 26.0, "min_ms": 25.11, "p95_ms": 27.9, "mean_ms": 26.23}
+ ]
+}
